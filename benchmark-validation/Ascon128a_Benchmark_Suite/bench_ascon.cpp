@@ -31,6 +31,32 @@ static void asconDecryptOperation(size_t length)
 const BenchSpec asconEncryptSpec = { "Ascon-128a cifra   ", NULL, inputsPrepareRamp,   asconEncryptOperation, NULL };
 const BenchSpec asconDecryptSpec = { "Ascon-128a decifra ", NULL, asconDecryptPrepare, asconDecryptOperation, NULL };
 
+void asconEncryptInputs(size_t length)
+{
+  asconEncryptOperation(length);
+}
+
+uint32_t asconRejectAccepts    = 0;
+size_t   asconCorruptedTagByte = 0;
+
+// Um pacote valido com um bit da tag invertido, montado fora da regiao medida.
+static void asconRejectPrepare(int iteration, size_t length)
+{
+  asconDecryptPrepare(iteration, length);
+  ciphertext[length + asconCorruptedTagByte] ^= 0x01;
+}
+
+static void asconRejectOperation(size_t length)
+{
+  size_t recoveredLength = 0;
+  int result = ascon128a_aead_decrypt(recovered, &recoveredLength,
+                                      ciphertext, length + TAG_BYTES,
+                                      NULL, 0, nonce, key);
+  if (result >= 0) { asconRejectAccepts++; }
+}
+
+const BenchSpec asconRejectSpec = { "Ascon-128a recusa  ", NULL, asconRejectPrepare, asconRejectOperation, NULL };
+
 // ---------------------------------------------------------------------------
 // Autoteste
 // ---------------------------------------------------------------------------
