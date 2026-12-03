@@ -14,6 +14,7 @@ enlaces LoRa com Ascon-128a em ESP32. Além da biblioteca original, contém:
 * [`aead-validation/`](aead-validation/) — rejeição de adulteração do AEAD, 4.907 casos, duas placas
 * [`benchmark-validation/`](benchmark-validation/) — memória, tempo, tempo constante e comparativo com AES-128-GCM
 * [`ascon-lora/`](ascon-lora/) — biblioteca `AsconSecure`, a camada de segurança para o enlace LoRa
+* [`asconsecure-validation/`](asconsecure-validation/) — teste em laço fechado da biblioteca `AsconSecure`, 81 verificações, na Heltec
 
 Cada pasta tem seu README. As seções citadas neles seguem a numeração da
 monografia em 19/11/2026. Os comentários do *firmware* e os cabeçalhos dos

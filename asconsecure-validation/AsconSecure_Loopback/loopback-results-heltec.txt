@@ -1,0 +1,212 @@
+Envie a letra I para iniciar. O teste leva menos de um minuto e
+reinicia a placa sozinho algumas vezes. Nao feche o monitor serial.
+
+
+--- G1 Provisionamento e estado inicial (RF-S5, RF-S6)
+  [ OK  ] G1.1   estado do emissor apagado
+  [ OK  ] G1.2   Begin numa placa sem chave devolve 'nao provisionada'
+  [ OK  ] G1.3   Pack sem chave nao gera nenhum byte
+  [ OK  ] G1.4   provisionamento gera a chave na propria placa
+  [ OK  ] G1.5   chave de 16 B, prefixo de 12 B e reserva inicial de 32 gravados na NVS
+  [ OK  ] G1.6   chave e prefixo nao sao nulos
+  [ OK  ] G1.7   provisionar de novo carrega a mesma chave, sem gerar outra
+  [ OK  ] G1.8   receptor iniciado e no registrado com a chave copiada
+
+--- G2 Caminho normal: Pack no emissor, Open no receptor
+  [ OK  ] G2.1   9/9 tamanhos de 0 a 200 B com pacote igual ao payload mais 20 B
+  [ OK  ] G2.2   9/9 pacotes decifrados com o texto original, byte a byte
+  [ OK  ] G2.3   9/9 contadores em claro no pacote, de 32 em diante, de 1 em 1
+  [ OK  ] G2.4   6/6 pacotes cujo texto cifrado difere do texto claro
+  [ OK  ] G2.5   forma de texto: a mensagem volta igual e terminada em NUL
+  [ OK  ] G2.6   payload de 201 B, acima do teto, nao gera pacote
+
+--- G3 Recusa de repeticao no receptor (RF-S9)
+  [ OK  ] G3.1   pacote novo aceito
+  [ OK  ] G3.2   o mesmo pacote, reenviado sem alteracao, recusado como repeticao
+  [ OK  ] G3.3   pacote mais novo aceito com dois anteriores ainda nao entregues
+  [ OK  ] G3.4   os dois atrasados, de contador menor que o ultimo aceito, recusados
+  [ OK  ] G3.5   depois das recusas, o pacote seguinte e aceito
+  [ OK  ] G3.6   ultimo contador aceito gravado na NVS do receptor, sob a impressao da chave
+
+--- G4 Adulteracao do pacote na biblioteca (RF-S8)
+  [ OK  ] G4.1   344/344 inversoes de 1 bit recusadas pela tag, no contador, no texto cifrado e na tag
+  [ OK  ] G4.2   42/42 truncamentos do pacote recusados
+  [ OK  ] G4.3   pacote de 0 bytes tratado como 'nada chegou', sem mensagem
+  [ OK  ] G4.4   pacote com 1 byte a mais recusado
+  [ OK  ] G4.5   pacote de 221 B, acima do maximo, recusado
+  [ OK  ] G4.6   pacote atribuido a um no nao registrado recusado
+  [ OK  ] G4.7   na recusa por tag, o buffer da aplicacao nao recebe nenhum byte
+  [ OK  ] G4.8   o pacote intacto segue aceito: contador forjado nao bloqueia o no legitimo
+  [ OK  ] G4.9   na recusa por repeticao, o buffer da aplicacao tambem fica intocado
+
+--- G5 Cabecalho como dado associado, pela camada crua (Wrap e Unwrap)
+  [ OK  ] G5.1   Wrap com cabecalho de 8 B: o pacote continua com payload mais 20 B
+  [ OK  ] G5.2   cabecalho com 1 bit alterado: mensagem recusada
+  [ OK  ] G5.3   cabecalho omitido na recepcao: mensagem recusada
+  [ OK  ] G5.4   cabecalho correto: mensagem aceita depois das duas recusas
+  [ OK  ] G5.5   pacote gerado sem cabecalho e apresentado com um: recusado
+
+--- G6 Contador e reserva na NVS, sem reinicio (RF-S7)
+  [ OK  ] G6.1   100/100 contadores consecutivos, sem salto e sem repeticao
+  [ OK  ] G6.2   100/100 vezes em que o valor gravado na NVS estava acima do contador usado, por no maximo 32
+  [ OK  ] G6.3   100/100 mensagens aceitas pelo receptor
+  [ OK  ] G6.4   a reserva foi regravada 3 vezes em 100 mensagens, uma a cada 32
+
+--- M1 Tempo da chamada inteira, com e sem gravacao na NVS (medida, nao verificacao)
+           Pack sem gravar a reserva  (310): min 92 us | mediana 100 us | max 199 us | acima de 5 ms: 0
+           Pack gravando a reserva    ( 10): min 802 us | mediana 819 us | max 824 us | acima de 5 ms: 0
+           Open aceito, grava         (320): min 825 us | mediana 844 us | max 21572 us | acima de 5 ms: 2
+           Open recusado, nao grava   (320): min 96 us | mediana 103 us | max 130 us | acima de 5 ms: 0
+
+... reiniciando a placa ...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40377cfe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== AsconSecure: teste em laco fechado (emissor e receptor na mesma placa) ===
+Sem radio: os bytes que saem do Pack sao entregues direto ao Open.
+Placa: ESP32-S3 rev 2, 240 MHz | ESP-IDF v5.5.5
+
+--- G7 Reinicio 1 de 5, com 5 mensagem(ns) depois dele (RF-S7, RF-S9)
+  [ OK  ] G7.1.1 emissor e receptor voltam so com o que estava na NVS
+  [ OK  ] G7.1.2 reserva do contador igual a de antes do reinicio
+  [ OK  ] G7.1.3 pacote aceito antes do reinicio recusado como repeticao
+  [ OK  ] G7.1.4 pacote gerado antes e entregue depois do reinicio aceito uma unica vez
+  [ OK  ] G7.1.5 primeiro contador apos o reinicio e o valor reservado, acima de todos os ja usados
+           contadores descartados pelo reinicio: 8
+  [ OK  ] G7.1.6 5/5 mensagens novas com contador consecutivo, aceitas pelo receptor
+
+... reiniciando a placa ...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40377cfe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== AsconSecure: teste em laco fechado (emissor e receptor na mesma placa) ===
+Sem radio: os bytes que saem do Pack sao entregues direto ao Open.
+Placa: ESP32-S3 rev 2, 240 MHz | ESP-IDF v5.5.5
+
+--- G7 Reinicio 2 de 5, com 0 mensagem(ns) depois dele (RF-S7, RF-S9)
+  [ OK  ] G7.2.1 emissor e receptor voltam so com o que estava na NVS
+  [ OK  ] G7.2.2 reserva do contador igual a de antes do reinicio
+  [ OK  ] G7.2.3 pacote aceito antes do reinicio recusado como repeticao
+  [ OK  ] G7.2.4 pacote gerado antes e entregue depois do reinicio aceito uma unica vez
+           nenhuma mensagem enviada neste ciclo: a placa religa e cai de novo
+
+... reiniciando a placa ...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40377cfe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== AsconSecure: teste em laco fechado (emissor e receptor na mesma placa) ===
+Sem radio: os bytes que saem do Pack sao entregues direto ao Open.
+Placa: ESP32-S3 rev 2, 240 MHz | ESP-IDF v5.5.5
+
+--- G7 Reinicio 3 de 5, com 1 mensagem(ns) depois dele (RF-S7, RF-S9)
+  [ OK  ] G7.3.1 emissor e receptor voltam so com o que estava na NVS
+  [ OK  ] G7.3.2 reserva do contador igual a de antes do reinicio
+  [ OK  ] G7.3.3 pacote aceito antes do reinicio recusado como repeticao
+  [ OK  ] G7.3.5 primeiro contador apos o reinicio e o valor reservado, acima de todos os ja usados
+           contadores descartados pelo reinicio: 25
+  [ OK  ] G7.3.6 1/1 mensagens novas com contador consecutivo, aceitas pelo receptor
+
+... reiniciando a placa ...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40377cfe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== AsconSecure: teste em laco fechado (emissor e receptor na mesma placa) ===
+Sem radio: os bytes que saem do Pack sao entregues direto ao Open.
+Placa: ESP32-S3 rev 2, 240 MHz | ESP-IDF v5.5.5
+
+--- G7 Reinicio 4 de 5, com 32 mensagem(ns) depois dele (RF-S7, RF-S9)
+  [ OK  ] G7.4.1 emissor e receptor voltam so com o que estava na NVS
+  [ OK  ] G7.4.2 reserva do contador igual a de antes do reinicio
+  [ OK  ] G7.4.3 pacote aceito antes do reinicio recusado como repeticao
+  [ OK  ] G7.4.4 pacote gerado antes e entregue depois do reinicio aceito uma unica vez
+  [ OK  ] G7.4.5 primeiro contador apos o reinicio e o valor reservado, acima de todos os ja usados
+           contadores descartados pelo reinicio: 29
+  [ OK  ] G7.4.6 32/32 mensagens novas com contador consecutivo, aceitas pelo receptor
+
+... reiniciando a placa ...
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40377cfe
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== AsconSecure: teste em laco fechado (emissor e receptor na mesma placa) ===
+Sem radio: os bytes que saem do Pack sao entregues direto ao Open.
+Placa: ESP32-S3 rev 2, 240 MHz | ESP-IDF v5.5.5
+
+--- G7 Reinicio 5 de 5, com 33 mensagem(ns) depois dele (RF-S7, RF-S9)
+  [ OK  ] G7.5.1 emissor e receptor voltam so com o que estava na NVS
+  [ OK  ] G7.5.2 reserva do contador igual a de antes do reinicio
+  [ OK  ] G7.5.3 pacote aceito antes do reinicio recusado como repeticao
+  [ OK  ] G7.5.4 pacote gerado antes e entregue depois do reinicio aceito uma unica vez
+  [ OK  ] G7.5.5 primeiro contador apos o reinicio e o valor reservado, acima de todos os ja usados
+           contadores descartados pelo reinicio: 30
+  [ OK  ] G7.5.6 33/33 mensagens novas com contador consecutivo, aceitas pelo receptor
+  [ OK  ] G7.F   nenhum contador repetido ou regressivo em 519 pacotes da mesma chave, atraves de 5 reinicios
+
+--- G8 Contador perdido e fim do contador (RF-S7)
+  [ OK  ] G8.1   sem o contador gravado, o emissor se recusa a iniciar em vez de recomecar do zero
+  [ OK  ] G8.2   e nenhum pacote e gerado nesse estado
+  [ OK  ] G8.3   os dois ultimos contadores validos sao usados e aceitos
+  [ OK  ] G8.4   no limite, o Pack recusa a cifragem em vez de deixar o contador dar a volta
+  [ OK  ] G8.5   a recusa continua depois de o emissor ser iniciado de novo
+
+--- G9 Troca de chave por novo provisionamento (RF-S5, RF-S6)
+  [ OK  ] G9.1   FactoryReset apaga a chave da NVS do no
+  [ OK  ] G9.2   o novo provisionamento gera chave e prefixo diferentes dos anteriores
+  [ OK  ] G9.3   o receptor recebe a chave nova no mesmo numero de no
+  [ OK  ] G9.4   pacote cifrado com a chave antiga recusado
+  [ OK  ] G9.5   com a chave nova o contador recomeca em 32 e o pacote e aceito
+  [ OK  ] G9.6   a mesma chave em dois numeros de no divide um unico historico de repeticao
+
+--- G10 Limite documentado: registro do receptor apagado
+  [ OK  ] G10.1  o registro de repeticao desta chave existia na NVS e foi apagado
+  [ OK  ] G10.2  sem o registro, um pacote antigo volta a ser aceito, como o texto registra
+  [ OK  ] G10.3  uma unica vez, e os pacotes anteriores a ele seguem recusados
+
+--- Limpeza
+  [ OK  ] L.1    chave de teste apagada: a placa termina sem provisionamento
+
+=== Resumo ===
+Verificacoes : 81/81 aprovadas
+
+>>> ASCONSECURE OK: caminho normal, repeticao, adulteracao, contador e reinicio conferidos <<<
+
+Copie este log inteiro, desde a linha '=== AsconSecure', para o arquivo de resultados.

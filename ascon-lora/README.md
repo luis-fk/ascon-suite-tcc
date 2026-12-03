@@ -5,8 +5,9 @@ o Ascon-128a e rejeita repetições no receptor. Ela não fala com o rádio: rec
 bytes do sketch e devolve bytes para o sketch, nos dois sentidos. O rádio, o
 cabeçalho do quadro e a configuração do enlace ficam com quem integra.
 
-**Estado:** sem testes automatizados neste repositório. O comportamento descrito
-abaixo foi conferido por leitura do código.
+**Estado:** testada em laço fechado na Heltec (ESP32-S3), pelo programa de
+[`asconsecure-validation/`](../asconsecure-validation/). No ESP32 clássico o
+comportamento descrito abaixo foi conferido por leitura do código.
 
 ## O pacote no ar
 
