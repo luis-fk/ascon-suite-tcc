@@ -16,7 +16,8 @@ código diferente e pisos que variam alguns ciclos.
 | `[4]` Tempo constante | cifragem em 16 e 64 B com cinco classes de entrada (rampa, zeros, uns, alternado, *hash*) | pisos ou médias divergentes é `RESSALVA` |
 | `[5]` Comparativo | Ascon e AES-GCM alternados na mesma execução, cifra e decifra, 100 execuções por tamanho; razão por execução; contagem de vitórias | AES mais rápido em alguma execução é `RESSALVA` |
 | `[6]` Decomposição | quatro macros do SDK (definida/ausente); AES-CTR; GHASH = GCM − CTR; régua do TRM (11–15 ciclos por bloco) | GHASH negativo é `PROBLEMA`; GHASH barato é `RESSALVA` |
-| `[7]` Resumo | custo da mensagem típica de 23 B, custo por bloco, contagem de problemas e ressalvas | `BENCHMARK OK` ou `COM PROBLEMAS` |
+| `[7]` Tempo constante na decifragem | decifragem em 16 e 64 B com as cinco classes de entrada, e recusa de pacote com um bit da *tag* invertido no primeiro byte, no do meio e no último | pisos ou médias divergentes é `RESSALVA`; decifragem válida recusada ou pacote adulterado aceito é `PROBLEMA` |
+| `[8]` Resumo | custo da mensagem típica de 23 B, custo por bloco, contagem de problemas e ressalvas | `BENCHMARK OK` ou `COM PROBLEMAS` |
 
 `PROBLEMA` invalida o número afetado. `RESSALVA` é um achado que o texto tem
 de mencionar. As duas contagens aparecem no fim.

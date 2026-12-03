@@ -1,0 +1,270 @@
+.......ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x29 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x10cc
+load:0x403c8700,len:0xc2c
+load:0x403cb700,len:0x30b0
+entry 0x403c88b8
+
+=== Ascon-128a no ESP32: memoria, tempo e comparativo com AES-128-GCM (Secoes 3.4.3, 5.2.3 e 5.2.4) ===
+
+[0] Identificacao do build
+  Alvo (CONFIG_IDF_TARGET)   : esp32s3
+  ESP-IDF                    : 5.5.5
+  Core arduino-esp32         : 3.3.11
+  Chip                       : ESP32-S3 rev 2, 2 nucleo(s), CPU a 240 MHz
+  Flash                      : chip de 8388608 bytes | sketch 324096 bytes | espaco livre para sketch 3342336 bytes
+  Estado do Ascon-128a       : 80 bytes (ascon128a_state_t)
+  Execucoes por tamanho      : 100 | medidas por execucao: 2000 | aquecimento: 16
+  Tamanhos de payload (bytes): 0, 2, 16, 23, 32, 64
+
+
+---------------------------------------------------------------
+[1] Autoteste (nada e medido se falhar)
+  Ascon-128a Count 529 (PT=16 AD=0) : cifra OK | decifra OK | tag adulterada recusada
+  Ascon-128a Count 545 (PT=16 AD=16): cifra OK | decifra OK | tag adulterada recusada
+  AES-128-GCM Test Case 2 (PT=16)   : cifra OK | decifra OK | tag adulterada recusada
+
+  Custo da primeira chamada no firmware (cache fria, 16 B, uma medida):
+      Ascon-128a cifra   50705 ciclos (211.27 us)
+      Ascon-128a decifra 16251 ciclos (67.71 us)
+      AES-128-GCM cifra  112481 ciclos (468.67 us)
+      AES-128-GCM decifra 21728 ciclos (90.53 us)
+
+---------------------------------------------------------------
+[2] Memoria
+  Heap livre antes e depois de uma operacao completa, por tamanho, e o MENOR valor que um
+  observador no outro nucleo viu enquanto ela rodava (uma alocacao feita e liberada dentro
+  da operacao so aparece ali).
+   0 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 877 amostras | sem alocacao
+   0 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 614 amostras | sem alocacao
+   0 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 756 amostras | ALOCACAO TRANSITORIA
+   0 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 674 amostras | ALOCACAO TRANSITORIA
+   2 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 657 amostras | sem alocacao
+   2 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 639 amostras | sem alocacao
+   2 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 754 amostras | ALOCACAO TRANSITORIA
+   2 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 704 amostras | ALOCACAO TRANSITORIA
+  16 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 675 amostras | sem alocacao
+  16 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 651 amostras | sem alocacao
+  16 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 765 amostras | ALOCACAO TRANSITORIA
+  16 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 725 amostras | ALOCACAO TRANSITORIA
+  23 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 673 amostras | sem alocacao
+  23 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 656 amostras | sem alocacao
+  23 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 771 amostras | ALOCACAO TRANSITORIA
+  23 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 728 amostras | ALOCACAO TRANSITORIA
+  32 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 681 amostras | sem alocacao
+  32 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 661 amostras | sem alocacao
+  32 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 766 amostras | ALOCACAO TRANSITORIA
+  32 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 732 amostras | ALOCACAO TRANSITORIA
+  64 B  Ascon-128a cifra     heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 683 amostras | sem alocacao
+  64 B  Ascon-128a decifra   heap antes 353356 | menor durante 353356 | depois 353356 (delta 0) | 677 amostras | sem alocacao
+  64 B  AES-128-GCM cifra    heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 775 amostras | ALOCACAO TRANSITORIA
+  64 B  AES-128-GCM decifra  heap antes 353356 | menor durante 353316 | depois 353356 (delta 0) | 738 amostras | ALOCACAO TRANSITORIA
+  RESSALVA: o AES-GCM alocou memoria dinamica
+
+  Pilha: marca d'agua lida dentro de uma tarefa dedicada de 8192 bytes, antes e depois da operacao (64 B, 8 chamadas):
+  (ESP-IDF devolve a marca em bytes; a marca inicial tem de ficar abaixo do tamanho da pilha)
+      Ascon-128a cifra     marca inicial 7664 | marca final 7356 | consumo da operacao 308 bytes
+      Ascon-128a decifra   marca inicial 7664 | marca final 7228 | consumo da operacao 436 bytes
+      AES-128-GCM cifra    marca inicial 7664 | marca final 7084 | consumo da operacao 580 bytes
+      AES-128-GCM decifra  marca inicial 7664 | marca final 6812 | consumo da operacao 852 bytes
+
+---------------------------------------------------------------
+[3] Tempo do Ascon-128a: 100 execucoes por tamanho e operacao, 2000 medidas cada, interrupcoes ligadas
+    (cada '.' e uma execucao; a metrica entre execucoes e o piso de cada uma)
+   0 B cifra   ....................................................................................................
+   0 B decifra ....................................................................................................
+      cifra  : piso min 4603 | piso max 4603 | spread 0 | media dos pisos 4603.0 (19.18 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 159.16
+      decifra: piso min 4755 | piso max 4755 | spread 0 | media dos pisos 4755.0 (19.81 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 154.62
+      cifra com interrupcoes desligadas, 1 execucao: piso 4603 | diferenca para o piso acima 0 ciclos
+   2 B cifra   ....................................................................................................
+   2 B decifra ....................................................................................................
+      cifra  : piso min 4722 | piso max 4722 | spread 0 | media dos pisos 4722.0 (19.68 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 160.91
+      decifra: piso min 4841 | piso max 4841 | spread 0 | media dos pisos 4841.0 (20.17 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 164.18
+      cifra com interrupcoes desligadas, 1 execucao: piso 4722 | diferenca para o piso acima 0 ciclos
+  16 B cifra   ....................................................................................................
+  16 B decifra ....................................................................................................
+      cifra  : piso min 5639 | piso max 5639 | spread 0 | media dos pisos 5639.0 (23.50 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 179.52
+      decifra: piso min 5959 | piso max 5959 | spread 0 | media dos pisos 5959.0 (24.83 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 183.11
+      cifra com interrupcoes desligadas, 1 execucao: piso 5639 | diferenca para o piso acima 0 ciclos
+  23 B cifra   ....................................................................................................
+  23 B decifra ....................................................................................................
+      cifra  : piso min 5960 | piso max 5960 | spread 0 | media dos pisos 5960.0 (24.83 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 183.27
+      decifra: piso min 6212 | piso max 6212 | spread 0 | media dos pisos 6212.0 (25.88 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 170.06
+      cifra com interrupcoes desligadas, 1 execucao: piso 5960 | diferenca para o piso acima 0 ciclos
+  32 B cifra   ....................................................................................................
+  32 B decifra ....................................................................................................
+      cifra  : piso min 6675 | piso max 6675 | spread 0 | media dos pisos 6675.0 (27.81 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 191.14
+      decifra: piso min 7163 | piso max 7163 | spread 0 | media dos pisos 7163.0 (29.85 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 202.30
+      cifra com interrupcoes desligadas, 1 execucao: piso 6675 | diferenca para o piso acima 0 ciclos
+  64 B cifra   ....................................................................................................
+  64 B decifra ....................................................................................................
+      cifra  : piso min 8747 | piso max 8747 | spread 0 | media dos pisos 8747.0 (36.45 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 203.61
+      decifra: piso min 9571 | piso max 9571 | spread 0 | media dos pisos 9571.0 (39.88 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 226.76
+      cifra com interrupcoes desligadas, 1 execucao: piso 8747 | diferenca para o piso acima 0 ciclos
+
+  Analise:
+      cifra  : parcela fixa extrapolada 4603 + 1036.0 ciclos por bloco de 16 B | desvio do ponto de 32 B: 0.00%
+      cifra  : parcela fixa MEDIDA (0 B) 4603 ciclos | diferenca para a extrapolada 0 ciclos
+      decifra: parcela fixa extrapolada 4755 + 1204.0 ciclos por bloco de 16 B | desvio do ponto de 32 B: 0.00%
+      decifra: parcela fixa MEDIDA (0 B) 4755 ciclos | diferenca para a extrapolada 0 ciclos
+      Granularidade de bloco (esperado: 2 B e 23 B custam menos que um bloco a mais que 0 B e 16 B):
+      cifra: 2 B - 0 B = 119 ciclos (60 por byte) | 23 B - 16 B = 321 ciclos (46 por byte) | 32 B - 16 B = 1036 ciclos (um bloco)
+
+---------------------------------------------------------------
+[4] Tempo constante do Ascon-128a: cifragem com interrupcoes desligadas, 2000 medidas por classe de entrada
+  16 B
+      rampa     : piso 5639 | media 5642.80 | max 6724 | desvio 31.69 | spread 1085 ciclos
+      zeros     : piso 5639 | media 5642.59 | max 6372 | desvio 26.08 | spread 733 ciclos
+      uns (0xFF): piso 5639 | media 5642.37 | max 6029 | desvio 22.30 | spread 390 ciclos
+      alternado : piso 5639 | media 5642.50 | max 6089 | desvio 22.77 | spread 450 ciclos
+      hash      : piso 5639 | media 5642.19 | max 5796 | desvio 20.15 | spread 157 ciclos
+      entre classes: pisos de 5639 a 5639 (spread 0 ciclos) | medias de 5642.19 a 5642.80 (spread 0.61 ciclos, 0.0107% da media)
+  64 B
+      rampa     : piso 8747 | media 8752.12 | max 9047 | desvio 25.99 | spread 300 ciclos
+      zeros     : piso 8747 | media 8752.10 | max 8905 | desvio 25.72 | spread 158 ciclos
+      uns (0xFF): piso 8747 | media 8752.16 | max 8904 | desvio 25.95 | spread 157 ciclos
+      alternado : piso 8747 | media 8752.06 | max 8904 | desvio 25.58 | spread 157 ciclos
+      hash      : piso 8747 | media 8752.25 | max 8902 | desvio 25.96 | spread 155 ciclos
+      entre classes: pisos de 8747 a 8747 (spread 0 ciclos) | medias de 8752.06 a 8752.25 (spread 0.19 ciclos, 0.0021% da media)
+
+---------------------------------------------------------------
+[5] Comparativo Ascon-128a (software) x AES-128-GCM (mbedTLS): 100 execucoes por tamanho e operacao, alternadas
+    (interrupcoes ligadas nos dois; piso de cada execucao)
+   0 B cifra   ....................................................................................................
+   0 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 4603 | piso max 4603 | spread 0 | media dos pisos 4603.0 (19.18 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 158.78
+      AES-128-GCM: piso min 10465 | piso max 10466 | spread 1 | media dos pisos 10465.0 (43.60 us) | execucoes no piso 98/100 | desvio medio dentro da execucao 246.74
+      razao AES/Ascon: min 2.274 | max 2.274 | media 2.274 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 4755 | piso max 4755 | spread 0 | media dos pisos 4755.0 (19.81 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 156.87
+      AES-128-GCM: piso min 10814 | piso max 10814 | spread 0 | media dos pisos 10814.0 (45.06 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 243.75
+      razao AES/Ascon: min 2.274 | max 2.274 | media 2.274 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+   2 B cifra   ....................................................................................................
+   2 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 4722 | piso max 4722 | spread 0 | media dos pisos 4722.0 (19.68 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 162.39
+      AES-128-GCM: piso min 16553 | piso max 16553 | spread 0 | media dos pisos 16553.0 (68.97 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 287.82
+      razao AES/Ascon: min 3.506 | max 3.506 | media 3.506 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 4841 | piso max 4841 | spread 0 | media dos pisos 4841.0 (20.17 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 160.76
+      AES-128-GCM: piso min 16900 | piso max 16901 | spread 1 | media dos pisos 16900.8 (70.42 us) | execucoes no piso 24/100 | desvio medio dentro da execucao 300.87
+      razao AES/Ascon: min 3.491 | max 3.491 | media 3.491 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+  16 B cifra   ....................................................................................................
+  16 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 5639 | piso max 5639 | spread 0 | media dos pisos 5639.0 (23.50 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 176.99
+      AES-128-GCM: piso min 19465 | piso max 19471 | spread 6 | media dos pisos 19468.5 (81.12 us) | execucoes no piso 1/100 | desvio medio dentro da execucao 317.88
+      razao AES/Ascon: min 3.452 | max 3.453 | media 3.452 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 5959 | piso max 5959 | spread 0 | media dos pisos 5959.0 (24.83 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 181.08
+      AES-128-GCM: piso min 19814 | piso max 19823 | spread 9 | media dos pisos 19819.7 (82.58 us) | execucoes no piso 17/100 | desvio medio dentro da execucao 326.33
+      razao AES/Ascon: min 3.325 | max 3.327 | media 3.326 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+  23 B cifra   ....................................................................................................
+  23 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 5960 | piso max 5960 | spread 0 | media dos pisos 5960.0 (24.83 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 181.29
+      AES-128-GCM: piso min 20914 | piso max 20922 | spread 8 | media dos pisos 20918.5 (87.16 us) | execucoes no piso 1/100 | desvio medio dentro da execucao 380.44
+      razao AES/Ascon: min 3.509 | max 3.510 | media 3.510 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 6212 | piso max 6212 | spread 0 | media dos pisos 6212.0 (25.88 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 187.84
+      AES-128-GCM: piso min 21263 | piso max 21272 | spread 9 | media dos pisos 21266.5 (88.61 us) | execucoes no piso 22/100 | desvio medio dentro da execucao 334.12
+      razao AES/Ascon: min 3.423 | max 3.424 | media 3.423 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+  32 B cifra   ....................................................................................................
+  32 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 6675 | piso max 6675 | spread 0 | media dos pisos 6675.0 (27.81 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 190.50
+      AES-128-GCM: piso min 20392 | piso max 20396 | spread 4 | media dos pisos 20392.8 (84.97 us) | execucoes no piso 61/100 | desvio medio dentro da execucao 330.94
+      razao AES/Ascon: min 3.055 | max 3.056 | media 3.055 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 7163 | piso max 7163 | spread 0 | media dos pisos 7163.0 (29.85 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 199.81
+      AES-128-GCM: piso min 20739 | piso max 20750 | spread 11 | media dos pisos 20743.3 (86.43 us) | execucoes no piso 2/100 | desvio medio dentro da execucao 320.58
+      razao AES/Ascon: min 2.895 | max 2.897 | media 2.896 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+  64 B cifra   ....................................................................................................
+  64 B decifra ....................................................................................................
+      cifra:
+      Ascon-128a : piso min 8747 | piso max 8747 | spread 0 | media dos pisos 8747.0 (36.45 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 218.66
+      AES-128-GCM: piso min 22261 | piso max 22262 | spread 1 | media dos pisos 22261.3 (92.76 us) | execucoes no piso 69/100 | desvio medio dentro da execucao 331.07
+      razao AES/Ascon: min 2.545 | max 2.545 | media 2.545 | Ascon mais rapido em 100/100 execucoes
+      decifra:
+      Ascon-128a : piso min 9571 | piso max 9571 | spread 0 | media dos pisos 9571.0 (39.88 us) | execucoes no piso 100/100 | desvio medio dentro da execucao 225.60
+      AES-128-GCM: piso min 22610 | piso max 22619 | spread 9 | media dos pisos 22611.9 (94.22 us) | execucoes no piso 61/100 | desvio medio dentro da execucao 334.12
+      razao AES/Ascon: min 2.362 | max 2.363 | media 2.363 | Ascon mais rapido em 100/100 execucoes
+  RESSALVA: piso do AES-GCM nao reproduzido em todas as execucoes (ver [5])
+  Ascon mais rapido que o AES-GCM em 1200/1200 execucoes (todos os tamanhos, cifra e decifra)
+      Granularidade do AES-GCM (esperado: 2 B ~ 16 B e 23 B ~ 32 B, pois o CTR cifra blocos inteiros):
+      cifra: 2 B - 0 B = 6088 | 16 B - 2 B = 2912 | 23 B - 16 B = 1449 | 32 B - 23 B = -522 ciclos
+
+---------------------------------------------------------------
+[6] O AES-GCM e acelerado por hardware neste chip?
+  [6a] O que o SDK declara (tempo de compilacao)
+  SOC_AES_SUPPORT_GCM         : ausente    <- acelerador AES sem assistencia a GCM
+  SOC_AES_SUPPORT_DMA         : definida   <- AES por DMA
+  CONFIG_MBEDTLS_HARDWARE_AES : definida   <- bloco AES no periferico
+  CONFIG_MBEDTLS_HARDWARE_GCM : ausente    <- sem assistencia de hardware ao GCM
+
+  [6b] Evidencia empirica: custo marginal por bloco de 16 B, pisos de 100 execucoes
+  16 B CTR ....................................................................................................
+  32 B CTR ....................................................................................................
+  64 B CTR ....................................................................................................
+
+  AES-CTR (so cifra AES) : 16 B  8215 | 32 B  8257 | 64 B  8362 | por bloco    49.0 ciclos | linearidade 0.08%
+  AES-GCM (cifra + GHASH): 16 B 19465 | 32 B 20392 | 64 B 22261 | por bloco   932.0 ciclos | linearidade 0.02%
+  Ascon-128a (software)  : 16 B  5639 | 32 B  6675 | 64 B  8747 | por bloco  1036.0 ciclos | linearidade 0.00%
+
+  Derivacoes (a subtracao GCM - CTR e exata: esp_aes_gcm.c chama esp_aes_crypt_ctr):
+      GHASH por bloco (GCM - CTR)               : 883.0 ciclos (3.68 us)
+      Ascon-128a completo por bloco             : 1036.0 ciclos
+      GHASH / cifra AES                         : 18.02x
+      cifra AES medida / nucleo do TRM do ESP32 (15): 3x
+
+  Conclusao:
+      modelo linear valido (desvio maximo em 32 B: 0.08%).
+      o GHASH custa 883 ciclos por bloco, 59x o nucleo do bloco AES: multiplicacao em GF(2^128) na CPU, ou seja, SOFTWARE.
+      => o GCM NAO e totalmente acelerado por hardware aqui.
+
+---------------------------------------------------------------
+[7] Tempo constante do Ascon-128a na decifragem: interrupcoes desligadas, 2000 medidas por linha
+  [7a] Pacote valido, por classe de entrada
+  16 B
+      rampa     : piso 5959 | media 5962.85 | max 6118 | desvio 22.42 | spread 159 ciclos
+      zeros     : piso 5959 | media 5962.55 | max 6115 | desvio 21.56 | spread 156 ciclos
+      uns (0xFF): piso 5959 | media 5962.45 | max 6113 | desvio 21.23 | spread 154 ciclos
+      alternado : piso 5959 | media 5962.54 | max 6114 | desvio 21.53 | spread 155 ciclos
+      hash      : piso 5959 | media 5962.61 | max 6114 | desvio 21.49 | spread 155 ciclos
+      entre classes: pisos de 5959 a 5959 (spread 0 ciclos) | medias de 5962.45 a 5962.85 (spread 0.40 ciclos, 0.0068% da media)
+  64 B
+      rampa     : piso 9571 | media 9576.72 | max 9733 | desvio 27.36 | spread 162 ciclos
+      zeros     : piso 9571 | media 9576.64 | max 9732 | desvio 27.08 | spread 161 ciclos
+      uns (0xFF): piso 9571 | media 9576.64 | max 9732 | desvio 27.08 | spread 161 ciclos
+      alternado : piso 9571 | media 9576.54 | max 9729 | desvio 26.85 | spread 158 ciclos
+      hash      : piso 9571 | media 9576.47 | max 9725 | desvio 26.61 | spread 154 ciclos
+      entre classes: pisos de 9571 a 9571 (spread 0 ciclos) | medias de 9576.47 a 9576.72 (spread 0.24 ciclos, 0.0025% da media)
+  [7b] Pacote recusado, por posicao do bit alterado na tag
+  16 B
+      tag inicio: piso 5959 | media 5962.85 | max 6116 | desvio 22.27 | spread 157 ciclos
+      tag meio  : piso 5959 | media 5962.62 | max 6112 | desvio 21.66 | spread 153 ciclos
+      tag fim   : piso 5959 | media 5962.61 | max 6113 | desvio 21.59 | spread 154 ciclos
+      entre posicoes: pisos de 5959 a 5959 (spread 0 ciclos) | medias de 5962.61 a 5962.85 (spread 0.24 ciclos, 0.0041% da media)
+  64 B
+      tag inicio: piso 9571 | media 9576.55 | max 9736 | desvio 26.99 | spread 165 ciclos
+      tag meio  : piso 9571 | media 9576.59 | max 9732 | desvio 26.99 | spread 161 ciclos
+      tag fim   : piso 9571 | media 9576.54 | max 9731 | desvio 26.87 | spread 160 ciclos
+      entre posicoes: pisos de 9571 a 9571 (spread 0 ciclos) | medias de 9576.54 a 9576.59 (spread 0.05 ciclos, 0.0005% da media)
+
+---------------------------------------------------------------
+[8] Resumo
+  Mensagem tipica de 23 B (dataset Tour Perret): Ascon cifra 5960 ciclos (24.83 us) | AES-GCM cifra 20914 ciclos (87.14 us) | razao 3.51
+  Custo por bloco de 16 B: Ascon 1036.0 | AES-GCM 932.0 ciclos
+  Problemas: 0 | Ressalvas: 7
+
+>>> BENCHMARK OK: autoteste, memoria, tempo, comparativo e decomposicao sem problemas <<<
+>>> ha ressalvas acima (linhas 'RESSALVA'); o texto precisa mencionar cada uma <<<

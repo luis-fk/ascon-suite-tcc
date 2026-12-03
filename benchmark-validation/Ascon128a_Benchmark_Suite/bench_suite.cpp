@@ -221,46 +221,82 @@ static void classPrepare(int iteration, size_t length)
   inputsPrepareClass(currentClass, iteration, length);
 }
 
+// Menor e maior piso, e menor e maior media, de um grupo de medidas que
+// deveriam custar o mesmo.
+struct Spread {
+  uint32_t minFloor;
+  uint32_t maxFloor;
+  double   minMean;
+  double   maxMean;
+};
+
+static void spreadReset(Spread *spread)
+{
+  spread->minFloor = 0xFFFFFFFFu;
+  spread->maxFloor = 0;
+  spread->minMean  = 1.0e12;
+  spread->maxMean  = 0.0;
+}
+
+static void spreadAdd(Spread *spread, const CycleStats *stats)
+{
+  if (stats->minCycles < spread->minFloor) { spread->minFloor = stats->minCycles; }
+  if (stats->minCycles > spread->maxFloor) { spread->maxFloor = stats->minCycles; }
+  if (stats->meanCycles < spread->minMean) { spread->minMean = stats->meanCycles; }
+  if (stats->meanCycles > spread->maxMean) { spread->maxMean = stats->meanCycles; }
+}
+
+// Imprime a comparacao do grupo e devolve se ele ficou dentro da tolerancia.
+static bool spreadReport(const Spread *spread, const char *groupName)
+{
+  Serial.printf("      entre %s: pisos de %u a %u (spread %u ciclos) | medias de %.2f a %.2f (spread %.2f ciclos, %.4f%% da media)\n",
+                groupName,
+                (unsigned) spread->minFloor, (unsigned) spread->maxFloor,
+                (unsigned) (spread->maxFloor - spread->minFloor),
+                spread->minMean, spread->maxMean, spread->maxMean - spread->minMean,
+                100.0 * (spread->maxMean - spread->minMean) / spread->minMean);
+
+  return spread->maxFloor - spread->minFloor <= CLASS_MATCH_TOLERANCE &&
+         spread->maxMean - spread->minMean <= (double) CLASS_MATCH_TOLERANCE;
+}
+
+static const size_t classSizes[] = { 16, 64 };
+
+// As cinco classes de entrada, na mesma operacao e no mesmo tamanho.
+static bool measureInputClasses(const BenchSpec *operation, BenchPrepare prepare, size_t length)
+{
+  Spread spread;
+  spreadReset(&spread);
+
+  Serial.printf("  %2u B\n", (unsigned) length);
+
+  for (int classIdx = 0; classIdx < CLASS_COUNT; classIdx++) {
+    currentClass = (InputClass) classIdx;
+
+    BenchSpec spec = *operation;
+    spec.prepare = prepare;
+
+    CycleStats stats = benchMeasure(&spec, length, ITERATIONS, true);
+    reportStatsLine(inputsClassName(currentClass), &stats);
+    spreadAdd(&spread, &stats);
+
+    delay(1);
+  }
+
+  currentClass = CLASS_RAMP;
+
+  return spreadReport(&spread, "classes");
+}
+
 static void sectionConstantTime()
 {
   Serial.printf("[4] Tempo constante do Ascon-128a: cifragem com interrupcoes desligadas, %d medidas por classe de entrada\n", ITERATIONS);
 
-  static const size_t classSizes[] = { 16, 64 };
-
   for (size_t sizeIdx = 0; sizeIdx < 2; sizeIdx++) {
-    size_t   length   = classSizes[sizeIdx];
-    uint32_t minFloor = 0xFFFFFFFFu, maxFloor = 0;
-    double   minMean  = 1.0e12, maxMean = 0.0;
-
-    Serial.printf("  %2u B\n", (unsigned) length);
-
-    for (int classIdx = 0; classIdx < CLASS_COUNT; classIdx++) {
-      currentClass = (InputClass) classIdx;
-
-      BenchSpec spec = asconEncryptSpec;
-      spec.prepare = classPrepare;
-
-      CycleStats stats = benchMeasure(&spec, length, ITERATIONS, true);
-      reportStatsLine(inputsClassName(currentClass), &stats);
-
-      if (stats.minCycles < minFloor) { minFloor = stats.minCycles; }
-      if (stats.minCycles > maxFloor) { maxFloor = stats.minCycles; }
-      if (stats.meanCycles < minMean) { minMean = stats.meanCycles; }
-      if (stats.meanCycles > maxMean) { maxMean = stats.meanCycles; }
-
-      delay(1);
-    }
-
-    Serial.printf("      entre classes: pisos de %u a %u (spread %u ciclos) | medias de %.2f a %.2f (spread %.2f ciclos, %.4f%% da media)\n",
-                  (unsigned) minFloor, (unsigned) maxFloor, (unsigned) (maxFloor - minFloor),
-                  minMean, maxMean, maxMean - minMean, 100.0 * (maxMean - minMean) / minMean);
-
-    if (maxFloor - minFloor > CLASS_MATCH_TOLERANCE || maxMean - minMean > (double) CLASS_MATCH_TOLERANCE) {
+    if (!measureInputClasses(&asconEncryptSpec, classPrepare, classSizes[sizeIdx])) {
       reportNote("o tempo de cifragem variou entre classes de entrada alem da tolerancia (ver [4])");
     }
   }
-
-  currentClass = CLASS_RAMP;
 }
 
 // ---------------------------------------------------------------------------
@@ -466,12 +502,76 @@ static void sectionDecomposition()
 }
 
 // ---------------------------------------------------------------------------
-// [7] Resumo
+// [7] Tempo constante na decifragem
+// ---------------------------------------------------------------------------
+
+// Pacote valido da classe da vez, cifrado fora da regiao medida.
+static void classDecryptPrepare(int iteration, size_t length)
+{
+  inputsPrepareClass(currentClass, iteration, length);
+  asconEncryptInputs(length);
+}
+
+static void sectionDecryptConstantTime()
+{
+  Serial.printf("[7] Tempo constante do Ascon-128a na decifragem: interrupcoes desligadas, %d medidas por linha\n", ITERATIONS);
+
+  Serial.println("  [7a] Pacote valido, por classe de entrada");
+
+  uint32_t failuresBefore = asconDecryptFailures;
+
+  for (size_t sizeIdx = 0; sizeIdx < 2; sizeIdx++) {
+    if (!measureInputClasses(&asconDecryptSpec, classDecryptPrepare, classSizes[sizeIdx])) {
+      reportNote("o tempo de decifragem variou entre classes de entrada alem da tolerancia (ver [7a])");
+    }
+  }
+
+  if (asconDecryptFailures != failuresBefore) {
+    reportProblem("decifragens validas recusadas no teste de tempo constante (ver [7a])");
+  }
+
+  // Quem forja pacotes cronometra a recusa. Se ela dependesse de onde a tag
+  // difere, a tag certa poderia ser descoberta byte a byte.
+  Serial.println("  [7b] Pacote recusado, por posicao do bit alterado na tag");
+
+  static const size_t tagBytes[]  = { 0, TAG_BYTES / 2, TAG_BYTES - 1 };
+  static const char  *tagLabels[] = { "tag inicio", "tag meio  ", "tag fim   " };
+
+  for (size_t sizeIdx = 0; sizeIdx < 2; sizeIdx++) {
+    size_t length = classSizes[sizeIdx];
+
+    Spread spread;
+    spreadReset(&spread);
+
+    Serial.printf("  %2u B\n", (unsigned) length);
+
+    for (int position = 0; position < 3; position++) {
+      asconCorruptedTagByte = tagBytes[position];
+
+      CycleStats stats = benchMeasure(&asconRejectSpec, length, ITERATIONS, true);
+      reportStatsLine(tagLabels[position], &stats);
+      spreadAdd(&spread, &stats);
+
+      delay(1);
+    }
+
+    if (!spreadReport(&spread, "posicoes")) {
+      reportNote("o tempo de recusa variou com a posicao do erro na tag alem da tolerancia (ver [7b])");
+    }
+  }
+
+  if (asconRejectAccepts != 0) {
+    reportProblem("pacote com a tag alterada foi aceito (ver [7b])");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// [8] Resumo
 // ---------------------------------------------------------------------------
 
 static void sectionSummary()
 {
-  Serial.println("[7] Resumo");
+  Serial.println("[8] Resumo");
 
   int i23 = sizeIndex(23), i16 = sizeIndex(16), i64 = sizeIndex(64);
 
@@ -526,6 +626,8 @@ void benchSuiteRun()
   sectionComparison();
   printSeparator();
   sectionDecomposition();
+  printSeparator();
+  sectionDecryptConstantTime();
   printSeparator();
   sectionSummary();
 }
