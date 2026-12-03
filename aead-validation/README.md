@@ -9,7 +9,7 @@ sobre um pacote em trânsito, repetindo a bateria para seis formatos de pacote.
 Para cada formato de pacote:
 
 1. Gera um pacote válido com a própria biblioteca (texto claro = payload do
-   sensor; dados associados = cabeçalho LoRaWAN).
+   sensor; dados associados = metadados em texto, no papel de um cabeçalho).
 2. **Controle:** decifra o pacote intacto e confirma que ele é aceito e o texto
    claro é recuperado.
 3. **Adulteração:** modifica o pacote de onze maneiras diferentes (quatro de
